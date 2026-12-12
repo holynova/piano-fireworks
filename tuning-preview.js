@@ -71,6 +71,9 @@
       }
       set.append(row);select.hidden=true;wrap(id,title,set,select);old.remove();
     }
+    const fallback=el('small','','当前设备无法使用 WebGL 2，正在用「现场写实」播放。');
+    fallback.id='renderFallback';fallback.hidden=true;fallback.setAttribute('role','status');
+    field.look.append(fallback);
     for(const input of [...root.querySelectorAll('input.mixRange')]){
       const label=root.querySelector('label[for="'+input.id+'"]');
       const title=label.firstChild.textContent.trim();

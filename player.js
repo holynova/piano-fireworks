@@ -242,11 +242,17 @@
     if(opening)t=Math.min(0,t);
     else if(loopRange&&running)t=Math.min(t,loopRange.end);
     stage.render(t,poster);
+    if(fallback){
+      const unavailable=stage.gpuFailed || stage.hanabi?.lost();
+      const hide=config.look!=='ultra' || !unavailable;
+      if(fallback.hidden!==hide)fallback.hidden=hide;
+    }
     if($('mobilePanel').open&&!document.querySelector('.keysPane').hidden)keyboard(t);
     if(running)drawCost+=(Math.min(32,performance.now()-start)-drawCost)*.25;
     if(now-lastUI>80||lastUI<0){refresh();lastUI=now}
     if(!audio.paused&&!audio.ended)request();
   }
+  hanabiLake.addEventListener('load',request);
   function request(){if(!frame&&!document.hidden)frame=requestAnimationFrame(draw)}
   $('play').onclick=toggle;
   $('scene').onclick=()=>{
@@ -325,6 +331,7 @@
     else {stage.config=next;stage.motion=next.camera}
     showCoverage();request();
   }});
+  const fallback=$('renderFallback');
   let loopRange=null;
   function setLoopAt(t){
     const duration=tracks[index].duration;

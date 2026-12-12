@@ -9,7 +9,7 @@
 <script>if(location.protocol==='https:'){const s=document.createElement('script');s.defer=true;s.src='https://cloud.umami.is/script.js';s.dataset.websiteId='e01c9f78-4607-4e60-b01c-77c8190b12b4';document.head.append(s)}</script>
 </head>
 <body class="hall">
-<header class="mast"><div class="brand"><canvas id="brandMark" width="88" height="88" aria-hidden="true"></canvas><h1>花火琴房</h1></div><div class="releaseLinks"><a href="https://github.com/holynova/piano-fireworks" target="_blank" rel="noopener">GitHub ↗ · v1.3.0</a></div></header>
+<header class="mast"><div class="brand"><canvas id="brandMark" width="88" height="88" aria-hidden="true"></canvas><h1>花火琴房</h1></div><div class="releaseLinks"><a href="https://github.com/holynova/piano-fireworks" target="_blank" rel="noopener">GitHub ↗ · v1.4.0</a></div></header>
 <main>
 <div class="concert" id="concert">
 <section class="viewer" aria-label="烟花演出">
@@ -48,7 +48,7 @@
 
 <div class="slots"><span>方案</span><div class="slotButtons"><button id="slotA" aria-pressed="true">A</button><button id="slotB" aria-pressed="false">B</button></div><button id="resetMix" class="reset">恢复默认</button></div>
 <details class="settingsGroup" open><summary>场景与镜头</summary>
-<label class="tuneRow">演出风格<select id="look"><option value="live">现场写实</option><option value="classic">经典演出</option></select></label>
+<label class="tuneRow">演出风格<select id="look"><option value="ultra">超真实</option><option value="live">现场写实</option><option value="classic">经典演出</option></select></label>
 <label class="tuneRow">背景<select id="backdrop"><option value="score">随曲目</option></select></label>
 <label class="tuneRow">视角<select id="view"><option value="auto">自动巡镜</option><option value="mid">中景 · 看台</option><option value="near">近景 · 岸边</option><option value="closeup">烟花特写</option><option value="ground">地面仰望</option><option value="drone">无人机航拍</option></select></label>
 <label class="tuneRow">镜头运动<select id="camera"><option value="fly">穿梭</option><option value="glide">缓移</option><option value="fixed">固定</option></select></label>
@@ -102,5 +102,5 @@
 <div class="exportResult"><span id="exportStatus" role="status"></span><a id="downloadVideo" hidden>下载 MP4</a></div>
 <dialog id="credits"><div class="dialogHead"><h2>曲谱来源</h2><button class="iconbutton" id="closeCredits" aria-label="关闭"><i data-icon="close"></i></button></div><p><a href="music/SOURCES.md" target="_blank" rel="noopener">完整署名与许可 ↗</a></p><div id="sourceLinks"></div><p>《夜空练习曲》为本项目原创钢琴小品。</p></dialog>
 <audio id="audio" preload="auto"></audio>
-<script src="music/tracks.js"></script><script src="choreography.js"></script><script src="landscapes.js"></script><script src="fireworks.js"></script><script src="scene.js"></script><script src="tuning-preview.js"></script><script src="tuning.js"></script><script src="project-link.js"></script><script src="share.js"></script><script src="export.js"></script><script src="player.js"></script>
+<script src="music/tracks.js"></script><script src="choreography.js"></script><script src="landscapes.js"></script><script src="fireworks.js"></script><script src="ultra/lake.js"></script><script src="ultra/shaders.js"></script><script src="ultra/hanabi.js"></script><script src="scene.js"></script><script src="tuning-preview.js"></script><script src="tuning.js"></script><script src="project-link.js"></script><script src="share.js"></script><script src="export.js"></script><script src="player.js"></script>
 </body></html>

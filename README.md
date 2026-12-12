@@ -2,7 +2,7 @@
 
 五十五首器乐曲的网页烟花演出。点开《少女的祈祷》，看烟花先从岸边升起，在琴键落下的那一刻绽开。
 
-**[进入观演厅](https://piano-fireworks.xiaosang.cc/)**　·　[看 22 秒有声演示](https://piano-fireworks.xiaosang.cc/media/maidens-prayer.mp4)　·　[English](README.en.md)
+**[进入观演厅](https://piano-fireworks.xiaosang.cc/)**　·　[看 22 秒旧版演出实录](https://piano-fireworks.xiaosang.cc/media/maidens-prayer.mp4)　·　[English](README.en.md)
 
 [![《少女的祈祷》实录。封面下方的金线是 0:36 至 0:54 的音符，白线标出画面所在时刻。点击播放。](assets/readme/concert-programme.webp)](https://piano-fireworks.xiaosang.cc/media/maidens-prayer.mp4)
 
@@ -13,6 +13,8 @@
 播放条右端可打开播放列表，点曲名即可切歌。
 
 在右侧打开「调校」，点「循环试听 6 秒」。把方案 A 设为「每个音符」，方案 B 设为「同拍合并」。切换 A/B，你会看到同一个和弦从几朵同时绽放的烟花，变成一次集中的爆点。
+
+方案 A 默认使用「超真实」，在城市夜景中能看到《湖上花火》的湖岸、烟雾和水面倒影。打开「调校 → 演出风格」可切回「现场写实」或「经典演出」。设备不支持 WebGL 2 时会自动使用「现场写实」。
 
 默认用经典焰色。在「花型」里点选牡丹或垂柳，调大风速看余辉偏向一侧，或把机位切到地面仰望。浏览器会记住两组方案、当前方案、曲目和静音设置。
 

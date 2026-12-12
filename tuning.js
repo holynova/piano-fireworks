@@ -5,8 +5,14 @@ function setupTuning(app) {
   const storageKey=preview?.trial ? liveKey+'.preview' : liveKey;
   const initial=Fireworks.normalize();
   for(const [id,scene] of Object.entries(Landscapes.scenes))$('backdrop').add(new Option(scene.name,id));
+  // Upgrade the former default in A once. Keep B and all other saved controls.
+  function upgrade(data){
+    if(data?.A && !data.hanabi && data.A.look==='live')data.A.look='ultra';
+    return data;
+  }
   let stored;
   try { stored=JSON.parse(localStorage.getItem(storageKey) ?? (preview && localStorage.getItem(liveKey))) } catch {}
+  upgrade(stored);
   // The reference preset predates themes. Preserve its off-screen controls on
   // the installation where it was created, even after later edits to slot A.
   const extrasKey=liveKey+'.referenceExtras';
@@ -40,11 +46,11 @@ function setupTuning(app) {
       // Merge only the edited values, so an older tab keeps newer edits in either slot.
       const raw=localStorage.getItem(storageKey);
       let latest;
-      try{latest=JSON.parse(raw)}catch{}
+      try{latest=upgrade(JSON.parse(raw))}catch{}
       for(const id of ['A','B']){
         slots[id]=Fireworks.normalize({...slots[id],...latest?.[id],...(id===slot?patch:null)});
       }
-      localStorage.setItem(storageKey,JSON.stringify({...slots,slot}));
+      localStorage.setItem(storageKey,JSON.stringify({...slots,slot,hanabi:true}));
       saveStatus.hidden=true;
     }catch{
       slots[slot]=Fireworks.normalize({...slots[slot],...patch});
@@ -92,7 +98,7 @@ function setupTuning(app) {
     $('shapeSummary').textContent=cfg.shapes.length>2?cfg.shapes.length+' 种':cfg.shapes.map(s=>Fireworks.kinds[s]).join(' · ');
     $('brightnessValue').textContent=cfg.brightness+'%';
     $('overlapValue').textContent=cfg.overlap+'%';
-    $('overlapHint').textContent=cfg.look==='live'?'调高后，密集爆点错开，新开的花更小。':'调高后，密集爆点更分散，余辉更短。';
+    $('overlapHint').textContent=cfg.look!=='classic'?'调高后，密集爆点错开，新开的花更小。':'调高后，密集爆点更分散，余辉更短。';
     $('heightValue').textContent=cfg.height+'%';
     $('attackValue').textContent=cfg.attack+'%';
     $('decayValue').textContent=cfg.decay+' 秒';

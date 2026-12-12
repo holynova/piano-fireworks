@@ -7,3 +7,6 @@ __pycache__/
 .env*
 piano-fireworks.mp4
 poster.jpg
+
+checks/
+preview-ultra.mp4

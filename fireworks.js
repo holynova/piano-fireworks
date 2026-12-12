@@ -20,7 +20,7 @@ window.Fireworks = (() => {
   const themes={gold:[0],silver:[8],red:[1],green:[2],ice:[4],duo:[0,8],
     classic:[0,1,0,2,8],all:[0,1,2,3,4,5,6,7]};
   const tourViews=['mid','near','closeup','ground','drone'];
-  const defaults={look:'live',theme:'fireworks',trigger:'chord',shapes:['peony','chrys','willow','palm','crown','strobe','horsetail','dahlia'],palette:'classic',offset:0,
+  const defaults={look:'ultra',theme:'fireworks',trigger:'chord',shapes:['peony','chrys','willow','palm','crown','strobe','horsetail','dahlia'],palette:'classic',offset:0,
     brightness:90,overlap:75,height:100,decay:1.25,attack:75,salvos:'phrases',finale:true,launch:true,camera:'fly',view:'auto',tourViews:['near','ground','drone'],shotTime:8,windSpeed:4,windDirection:0,backdrop:'city',staging:'score',ending:'score'};
   function normalize(input={}) {
     const shapes=Array.isArray(input.shapes)?Object.keys(kinds).filter(k=>input.shapes.includes(k)):[];
@@ -32,7 +32,7 @@ window.Fireworks = (() => {
     }
     const view=input.view==='far'?'mid':input.view;
     return {
-      look:input.look==='classic'?'classic':defaults.look,theme:defaults.theme,
+      look:['live','classic'].includes(input.look)?input.look:defaults.look,theme:defaults.theme,
       tourViews:selected.length>=2?selected:[...defaults.tourViews],shotTime:limit('shotTime',4,20),
       windSpeed:limit('windSpeed',0,12),windDirection:[0,45,90,135,180,225,270,315].includes(input.windDirection)?input.windDirection:0,
       staging:['fixed','scatter'].includes(input.staging)?input.staging:'score',
@@ -230,8 +230,8 @@ window.Fireworks = (() => {
         add(g.t,g.pitch,g.velocity,0,1,stroke);
       }
     }
-    if(config.look==='live' && !track.notes[0]?.[3])assignAccents(list,track,parts,threshold);
-    planSpacing(list,config.look==='live');
+    if(config.look!=='classic' && !track.notes[0]?.[3])assignAccents(list,track,parts,threshold);
+    planSpacing(list,config.look!=='classic');
     const count=list.length;
     const salvos=Choreography.salvos(track,config.salvos);
     function addFormation(formation,points,seed){
@@ -294,10 +294,26 @@ window.Fireworks = (() => {
     cue(-.47,1.1,10.2,-18,4.2,'willow',7,530),cue(.54,-13.7,8,-16,3.1,'peony',2,851),
     cue(.35,12,7.1,-13,3.3,'palm',5,911),cue(1.52,-.3,15,-15,3,'ring',0,122),
   ];
+  // The three opening shells from Lake Hanabi. Reuse the selected shapes
+  // and palette when the listener previews a different preset.
+  const lakePreview=[
+    cue(-.19,-.65,10.8,-15,6.55,'willow',0,58513),
+    cue(.18,-10.2,7.7,-15,3.66,'peony',1,21977),
+    cue(.03,10.9,8.4,-15,4.45,'chrys',4,50932)
+  ];
   return {build,particles,kinds,palettes,random,defaults,normalize,
     metres,gravity,deck,banks,bankZ,flight,
     previewFor(config){
-      const list=preview.map(cueStylist(config,371)).sort((a,b)=>a.t-b.t);
+      const style=cueStylist(config,371);
+      const list=(config.look==='ultra'?lakePreview:preview).map((s,i)=>{
+        const cue=style(s,i);
+        if(config.look==='ultra'){
+          if(config.shapes.includes(s.kind))cue.kind=s.kind;
+          if(config.palette==='classic')cue.color=s.color;
+          cue.cover=i;
+        }
+        return cue;
+      }).sort((a,b)=>a.t-b.t);
       if(config.staging==='scatter'){
         const rand=random(85023);
         for(const s of list)[s.x,s.y,s.z]=scatterPosition(rand,63);

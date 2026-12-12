@@ -88,9 +88,10 @@ class FireworkStage {
     this.wisps=wisps;
   }
   select(track,config=this.config) {
+    if(config.look!=='ultra')this.dispose();
     this.track=track;this.config=config;this.motion=config.camera;
     this.script=Fireworks.build(track,config);
-    this.cuts=config.look==='live'?Choreography.cameraCuts(track,config.shotTime):[];
+    this.cuts=config.look!=='classic'?Choreography.cameraCuts(track,config.shotTime):[];
     this.preview=Fireworks.previewFor(config);
     this.cache=new WeakMap();
   }
@@ -157,10 +158,14 @@ class FireworkStage {
       eye=view.eye;
       aim=view.target+(ground?6:2)*sway;
       tx=(ground?.26:.11)*sway;lens=view.lens;
-      if(this.config.look==='live'){
+      if(this.config.look!=='classic'){
         angle=view.angle;distance=view.distance;
         tx=(moving?.16:0)*sway;
         aim=view.target+(moving?1.8:0)*sway;
+      }
+      // Leave room below the shore for the reflections in the lake view.
+      if(this.config.look==='ultra' && viewId==='near'){
+        distance=402;angle=.15;lens=1.02;aim=124+(moving?1.8:0)*sway;
       }
       if(ground && moving && this.config.launch && t<0){
         const progress=Math.max(0,Math.min(1,1-t/this.script.firstLaunch));
@@ -170,13 +175,13 @@ class FireworkStage {
     const ex=Math.sin(angle)*distance/scale,ey=eye/scale,ez=tz+Math.cos(angle)*distance/scale;
     const ty=aim*this.config.height/(100*scale);
     const peak=this.script.peak;
-    const wide=!moving||peak==null||(this.config.look==='live'&&viewId!=='drone')?0:Math.max(0,1-Math.abs(t-peak-.5)/8);
+    const wide=!moving||peak==null||(this.config.look!=='classic'&&viewId!=='drone')?0:Math.max(0,1-Math.abs(t-peak-.5)/8);
     return {ex,ey,ez,tx,ty,tz,f:Math.min(this.h*lens*(1-.08*wide),this.w*(viewId==='drone'?.76:.98))};
   }
   camera(t,poster){
     const cfg=this.config;
     let view=cfg.view,blend=0,next;
-    if(view==='auto' && cfg.look==='live'){
+    if(view==='auto' && cfg.look!=='classic'){
       const shot=poster?0:Choreography.sectionAt(this.cuts,t);
       view=cfg.tourViews[shot%cfg.tourViews.length];
     }else if(view==='auto'){
@@ -187,6 +192,7 @@ class FireworkStage {
       const u=Math.max(0,(clock%cfg.shotTime-cfg.shotTime+transition)/transition);
       blend=u*u*u*(10+u*(-15+6*u));
     }
+    this.viewId=view;
     const pose=this.cameraPose(view,t,poster);
     if(blend>0){
       const end=this.cameraPose(next,t,poster);
@@ -522,7 +528,7 @@ class FireworkStage {
     const crowd=(s.crowd||0)*separation;
     const cy=s.cy;
     if(elapsed<0){if(this.config.launch && s.tracer && elapsed>=-s.lead)this.comet(s,elapsed);return}
-    const live=this.config.look==='live',age=elapsed;
+    const live=this.config.look!=='classic',age=elapsed;
     const shortStroke=s.stroke==='roll' || s.stroke==='ghost';
     const duration=this.config.decay*(1-.60*crowd)*(shortStroke?.32:1);
     // In the live look density reduces the incoming bloom's area. Each star
@@ -607,12 +613,25 @@ class FireworkStage {
     g.strokeStyle=colors[1];g.lineWidth=width*1.24;g.globalAlpha=.56*fade;g.stroke(anchors);
     g.globalAlpha=1;
   }
+  dispose(){
+    this.hanabi?.dispose();
+    this.hanabi=null;
+  }
   render(time,poster=false){
     const t=poster ? .90 : time-this.config.offset/1000,g=this.ctx;
     const backdrop=Landscapes.resolve(this.config.backdrop,this.track),look=Landscapes.scenes[backdrop];
     const wind=this.config.windSpeed/Fireworks.metres,angle=this.config.windDirection*Math.PI/180;
     this.windX=wind*Math.cos(angle);this.windZ=-wind*Math.sin(angle);
     this.camera(t,poster);
+    if(this.config.look==='ultra' && !this.gpuFailed){
+      try{
+        this.hanabi??=Hanabi.create();
+        if(!this.hanabi.lost())return this.hanabi.render(this,t,poster,backdrop,look);
+      }catch(error){
+        console.warn('超真实模式不可用，使用现场写实。',error);
+        this.dispose();this.gpuFailed=true;
+      }
+    }
     const shore=this.background(t,backdrop,look);
     if(look.water){this.water(t,shore,look);this.pontoons()}
     else this.meadow(shore);
@@ -622,7 +641,7 @@ class FireworkStage {
     let latest=null;
     const list=poster?this.preview:this.script.list;
     // Binary-search for visible trajectories, including the leads of upcoming comets.
-    const live=this.config.look==='live',history=live?9:3.16;
+    const live=this.config.look!=='classic',history=live?9:3.16;
     let lo=0,hi=list.length;
     while(lo<hi){const m=(lo+hi)>>1;if(list[m].t<t-history)lo=m+1;else hi=m}
     const ahead=poster?Infinity:this.config.launch?this.script.maxLead:0;

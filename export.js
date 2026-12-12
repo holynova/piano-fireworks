@@ -28,11 +28,14 @@ window.exportConcert=async function(track,config,signal,onProgress){
     bytes=await response.arrayBuffer();
   }
   signal.throwIfAborted();
+  if(config.look==='ultra')await hanabiLake.decode().catch(()=>{});
+  let stage;
   const input=new M.Input({formats:[M.MP4],source:new M.BufferSource(bytes)});
   const output=new M.Output({format:new M.Mp4OutputFormat(),target:new M.BufferTarget()});
   try{
     const source=await input.getPrimaryAudioTrack(),decoderConfig=await source.getDecoderConfig();
-    const canvas=document.createElement('canvas'),stage=new FireworkStage(canvas,{width,height});
+    const canvas=document.createElement('canvas');
+    stage=new FireworkStage(canvas,{width,height});
     stage.select(track,config);
     const intro=config.launch?Math.max(0,-stage.script.firstLaunch-config.offset/1000):0;
     const video=new M.CanvasSource(canvas,{codec:'avc',bitrate,keyFrameInterval:2});
@@ -69,6 +72,7 @@ window.exportConcert=async function(track,config,signal,onProgress){
     signal.throwIfAborted();
     return new Blob([output.target.buffer],{type:'video/mp4'});
   }finally{
+    stage?.dispose();
     input.dispose();
     if(output.state==='started')await output.cancel();
   }
