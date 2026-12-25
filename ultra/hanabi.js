@@ -188,7 +188,7 @@ window.Hanabi = (() => {
       );
     }
     emit(origin, 1, 0, 5, 0, ivory, 3.7, 4.6, 0, 0, 0);
-    emit(origin, 1, 0, 7, 0, ivory, 6, 68, 0, 0, 0);
+    emit(origin, 1, 0, 7, 0, ivory, 6, 68, 0, 0, s.noteBurst ? 1 : 0);
     emit(origin, 1, 0, 8, 0, gold, 4, 32, 0, 0, 0);
     for (let i = 0; i < 92; i++)
       smoke.push(...origin, 1, rand() * 55, 6, i / 92, ...gold, 0.085, mix(0.009, 0.017), rand(), 5.7, 0);
@@ -403,7 +403,9 @@ window.Hanabi = (() => {
         }
         if (age > 0 && (Math.abs(x) > aspect * 0.5 + radius * 2.2 || y < -radius * 2 || y > 1.6 + radius * 2))
           continue;
+        const fade = Math.exp(-4 * crowd * Math.max(0, age - 0.12));
         const energy =
+          fade *
           (s.compact ? 0.51 : s.formation ? 0.65 : 1) *
           (1 - 0.27 * crowd) *
           Math.min(1, 0.31 + radius * 3.8) *
@@ -412,7 +414,8 @@ window.Hanabi = (() => {
         const attack = poster ? 1 : config.attack / 75;
         const entry = shows.get(s) ?? add(s);
         active.add(s);
-        const flash = Math.exp(-Math.max(0, elapsed) * 10);
+        const sinceBurst = Math.max(0, elapsed);
+        const flash = s.noteBurst ? Math.max(0, 1 - sinceBurst / 0.12) ** 2 : Math.exp(-sinceBurst * 10);
         const tail = Math.exp(-Math.max(0, age - 0.56) * 1.18);
         const power =
           age < 0 ? 0.038 + 0.52 * Math.exp(-(age + s.lead) * 9) : flash * 1.6 * attack + tail * 0.38;
@@ -436,7 +439,7 @@ window.Hanabi = (() => {
           age,
           unit,
           tracer,
-          attack,
+          attack: s.noteBurst ? attack * flash : attack,
           energy,
           size,
           lx,
