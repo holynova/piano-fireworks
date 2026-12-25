@@ -52,6 +52,7 @@ void main(){
   float elapsed=t-e;
   float launch=t+view.z;
   bool rising=kind==4. || kind==5. || kind==6.;
+  bool noteFlash=kind==7. && shape.w>0.;
   if(rising) elapsed=launch-e*view.z;
   gl_Position=vec4(2.,2.,0.,1.);
   gl_PointSize=1.;
@@ -60,13 +61,14 @@ void main(){
   if((rising || kind==8.) && params.x<.5)return;
   if((kind==0. || kind==9.) && (t<0. || t>life))return;
   if(kind==5. && (launch<0. || t>=0.))return;
-  if(kind==7. && (t<0. || t>.48))return;
+  if(kind==7. && (t<0. || params.y<=0. || (!noteFlash && t>.48)))return;
   if(kind==8. && (launch<0. || launch>.32))return;
   if(shape.z>0. && (elapsed<0. || elapsed>shape.z))return;
   vec2 pos;
   float size=shape.x;
   float pix=view.y/920.;
   float glow=color.a;
+  float energy=params.z;
   vec3 tint=color.rgb;
   if(kind==0.){
     // A curved strip with a sub-pixel core and a fast shutter at ignition.
@@ -92,6 +94,11 @@ void main(){
     glow*=smoothstep(.12,.49,t)*(1.-smoothstep(life*.64,life,t));
     glow*=mix(.55+flicker,.035+2.6*flicker*flicker,shape.w);
     tint+=.075;
+  }else if(noteFlash){
+    pos=vec2(0.);
+    glow*=params.y;
+    size*=.75*max(.62,params.w);
+    energy=max(.77,energy);
   }else if(kind==7. || kind==8.){
     float age=kind==7.?t:launch;
     pos=kind==7.?vec2(0.):ascent(0.);
@@ -128,7 +135,7 @@ void main(){
     }
   }
   pos+=burst.xy;
-  glow*=params.z*smoothstep(plane.x-.008,plane.x+.008,pos.y);
+  glow*=energy*smoothstep(plane.x-.008,plane.x+.008,pos.y);
   radiance=tint*glow;
   gl_PointSize=max(1.45,size*pix*1.73);
   gl_Position=vec4(pos.x*2./view.x,pos.y*2.-1.,0.,1.);

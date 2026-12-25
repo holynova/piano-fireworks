@@ -60,6 +60,21 @@ try {
   console.log('Fast passage onset contrast', contrast);
   assert.ok(contrast.classic > 0);
   assert.ok(contrast.ultra >= contrast.classic, 'Ultra onsets are lost in the previous blooms');
+  const flash = await page.evaluate(() => {
+    const stage = new FireworkStage(document.createElement('canvas'), { width: 640, height: 360 });
+    const track = PIANO_TRACKS.find((t) => t.id === 'prayer');
+    stage.select(track, Fireworks.normalize({ launch: false, decay: 3, offset: 100 }));
+    const onset = track.notes[0][0] + 0.1;
+    function frame(t, attack) {
+      stage.config.attack = attack;
+      stage.render(t);
+      return stage.canvas.toDataURL();
+    }
+    const visible = [-0.016, 0.016, 0.121].map((dt) => frame(onset + dt, 0) !== frame(onset + dt, 100));
+    stage.dispose();
+    return visible;
+  });
+  assert.deepEqual(flash, [false, true, false], 'The attack must follow the calibrated note clock');
   await page.screenshot({ path: 'checks/desktop.png' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForFunction(() => document.querySelector('#scene').width === 390);

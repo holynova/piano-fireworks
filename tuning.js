@@ -98,7 +98,7 @@ function setupTuning(app) {
     $('shapeSummary').textContent=cfg.shapes.length>2?cfg.shapes.length+' 种':cfg.shapes.map(s=>Fireworks.kinds[s]).join(' · ');
     $('brightnessValue').textContent=cfg.brightness+'%';
     $('overlapValue').textContent=cfg.overlap+'%';
-    $('overlapHint').textContent=cfg.look!=='classic'?'调高后，密集爆点错开，新开的花更小。':'调高后，密集爆点更分散，余辉更短。';
+    $('overlapHint').textContent=cfg.look==='live'?'调高后，密集爆点错开，新开的花更小。':'调高后，密集爆点更分散，余辉更短。';
     $('heightValue').textContent=cfg.height+'%';
     $('attackValue').textContent=cfg.attack+'%';
     $('decayValue').textContent=cfg.decay+' 秒';
