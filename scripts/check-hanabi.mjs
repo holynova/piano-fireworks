@@ -32,6 +32,34 @@ try {
     );
   assert.equal(await look(), 'ultra');
   await page.waitForFunction(() => hanabiLake.naturalWidth > 0);
+  const contrast = await page.evaluate(() => {
+    const stage = new FireworkStage(document.createElement('canvas'), { width: 960, height: 540 });
+    const track = PIANO_TRACKS.find((t) => t.id === 'prayer');
+    function measure(look) {
+      stage.select(track, Fireworks.normalize({ look }));
+      const run = stage.script.list.filter((s) => s.noteBurst && s.t >= 40.7 && s.t < 41.7);
+      function light(s, offset) {
+        stage.render(s.t + offset);
+        if (look === 'ultra' && (!stage.hanabi || stage.gpuFailed || stage.hanabi.lost())) throw Error('No GPU');
+        const drift = stage.liftDrift(s.lead);
+        const [x, y] = stage.project(s.cx + drift * stage.windX, s.cy, s.z + drift * stage.windZ);
+        const pixels = stage.ctx.getImageData(Math.round(x) - 5, Math.round(y) - 5, 10, 10).data;
+        let sum = 0;
+        for (let i = 0; i < pixels.length; i += 4)
+          sum += 0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2];
+        return sum / 100;
+      }
+      const gains = run.map((s) => light(s, 0.016) - light(s, -0.016)).sort((a, b) => a - b);
+      const mid = gains.length / 2;
+      return Math.round((gains[Math.ceil(mid) - 1] + gains[Math.floor(mid)]) / 2);
+    }
+    const result = { classic: measure('classic'), ultra: measure('ultra') };
+    stage.dispose();
+    return result;
+  });
+  console.log('Fast passage onset contrast', contrast);
+  assert.ok(contrast.classic > 0);
+  assert.ok(contrast.ultra >= contrast.classic, 'Ultra onsets are lost in the previous blooms');
   await page.screenshot({ path: 'checks/desktop.png' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForFunction(() => document.querySelector('#scene').width === 390);
